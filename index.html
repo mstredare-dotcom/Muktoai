@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MUKTO AI — Premium Video Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --canvas-bg: #09090b;
+            --surface: #18181b;
+            --surface-hover: #27272a;
+            --accent: #ffffff;
+            --accent-muted: #a1a1aa;
+            --border: #27272a;
+            --border-focus: #52525b;
+            --success: #22c55e;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-sans: 'SF Pro Display', -apple-system, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-sans);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--canvas-bg);
+            color: var(--accent);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .studio-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px;
+            width: 100%;
+            max-width: 560px;
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.8);
+        }
+
+        .header-block {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .brand-title {
+            font-family: var(--font-display);
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--accent);
+            text-transform: none;
+        }
+
+        .brand-tagline {
+            font-size: 11px;
+            color: var(--accent-muted);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        .form-section {
+            margin-bottom: 28px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--accent-muted);
+            margin-bottom: 10px;
+            letter-spacing: 0.3px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .upload-canvas {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #09090b;
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            padding: 40px 20px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .upload-canvas:hover {
+            border-color: var(--border-focus);
+            background: #121214;
+        }
+
+        .icon-svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--accent-muted);
+            margin-bottom: 12px;
+            transition: stroke 0.2s;
+        }
+
+        .upload-canvas:hover .icon-svg {
+            stroke: var(--accent);
+        }
+
+        .canvas-text {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--accent);
+        }
+
+        .canvas-subtext {
+            font-size: 11px;
+            color: var(--accent-muted);
+            margin-top: 4px;
+        }
+
+        #preview-img {
+            max-width: 100%;
+            max-height: 220px;
+            display: none;
+            margin-top: 16px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid var(--border);
+        }
+
+        textarea {
+            width: 100%;
+            background: #09090b;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            color: var(--accent);
+            font-size: 15px;
+            line-height: 1.5;
+            resize: none;
+            height: 110px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            border-color: var(--border-focus);
+        }
+
+        .btn-core {
+            width: 100%;
+            background: var(--accent);
+            color: var(--canvas-bg);
+            border: none;
+            padding: 16px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-core:hover {
+            background: #e4e4e7;
+            transform: translateY(-1px);
+        }
+
+        .btn-core:disabled {
+            background: var(--border);
+            color: var(--accent-muted);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Loading Architecture */
+        .process-box {
+            display: none;
+            text-align: center;
+            margin: 25px 0;
+            padding: 20px;
+            background: #09090b;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .loader-bar {
+            width: 32px;
+            height: 32px;
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 12px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        #status-log {
+            font-size: 12px;
+            color: var(--accent-muted);
+        }
+
+        /* Output Viewport */
+        .output-viewport {
+            display: none;
+            margin-top: 32px;
+            border-top: 1px solid var(--border);
+            padding-top: 28px;
+        }
+
+        .status-badge {
+            font-size: 11px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--success);
+        }
+
+        video {
+            width: 100%;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 18px;
+            background: #000000;
+        }
+
+        .btn-download {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #27272a;
+            color: var(--accent);
+            padding: 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+        }
+
+        .btn-download:hover {
+            background: #3f3f46;
+            border-color: #52525b;
+        }
+    </style>
+</head>
+<body>
+
+<div class="studio-card">
+    <div class="header-block">
+        <div class="brand-title">MUKTO AI</div>
+        <div class="brand-tagline">Engineered Video Synthesis</div>
+    </div>
+
+    <div class="form-section">
+        <label class="field-label">Source Asset</label>
+        <label for="image-file" class="upload-canvas" id="canvas-label">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <span class="canvas-text">Upload source file</span>
+            <span class="canvas-subtext">Accepts high-resolution PNG, JPG</span>
+        </label>
+        <input type="file" id="image-file" accept="image/*">
+        <center><img id="preview-img" alt="Source Preview"></center>
+    </div>
+
+    <div class="form-section">
+        <label class="field-label">Generation Parameter (Prompt)</label>
+        <textarea id="prompt-field" placeholder="Enter continuous motion parameters (e.g., Smooth camera truck right, slow motion volumetric lighting, realistic wind mechanics)..."></textarea>
+    </div>
+
+    <button class="btn-core" id="trigger-btn">Run Synthesis</button>
+
+    <div class="process-box" id="loading-box">
+        <div class="loader-bar"></div>
+        <p id="status-log">Connecting to synthesis engine infrastructure...</p>
+    </div>
+
+    <div class="output-viewport" id="output-box">
+        <div class="status-badge">// System Response: Process Complete</div>
+        <video id="output-player" controls></video>
+        <a id="download-trigger" class="btn-download" download="mukto_ai_synthesis.mp4">Export Asset (MP4)</a>
+    </div>
+</div>
+
+<script>
+    const API_KEY = "AQ.Ab8RN6I5JtYT_miXU83wvghbFJLTpFhex9ttSqC8aU0EnKpTRw";
+    
+    // Reverse-Proxy routing layer to bypass CORS restrictions locally
+    const CORS_RELAY = "https://api.allorigins.win/raw?url=";
+    const LIVE_TARGET = `https://generativelanguage.googleapis.com/v1beta/models/veo-2.0-generateVideo:generateVideo?key=${API_KEY}`;
+    const API_URL = CORS_RELAY + encodeURIComponent(LIVE_TARGET);
+
+    const imageFile = document.getElementById('image-file');
+    const canvasLabel = document.getElementById('canvas-label');
+    const previewImg = document.getElementById('preview-img');
+    const promptField = document.getElementById('prompt-field');
+    const triggerBtn = document.getElementById('trigger-btn');
+    const loadingBox = document.getElementById('loading-box');
+    const outputBox = document.getElementById('output-box');
+    const outputPlayer = document.getElementById('output-player');
+    const downloadTrigger = document.getElementById('download-trigger');
+    const statusLog = document.getElementById('status-log');
+
+    let assetBase64 = "";
+
+    // Local stream pipeline
+    imageFile.addEventListener('change', function(event) {
+        const file = event.target.files[0];
+        if (file) {
+            canvasLabel.style.borderColor = "var(--border-focus)";
+            canvasLabel.querySelector('.canvas-text').innerText = `Mounted: ${file.name}`;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImg.src = e.target.result;
+                previewImg.style.display = "block";
+                assetBase64 = e.target.result.split(',')[1];
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Core Request Pipeline Execution
+    triggerBtn.addEventListener('click', async () => {
+        const motionScript = promptField.value.trim();
+
+        if (!assetBase64) {
+            alert("System Error: No valid image asset selected.");
+            return;
+        }
+        if (!motionScript) {
+            alert("System Error: Execution context (prompt) required.");
+            return;
+        }
+
+        triggerBtn.disabled = true;
+        loadingBox.style.display = "block";
+        outputBox.style.display = "none";
+        statusLog.innerText = "Encoding matrix payload data layers...";
+
+        const clusterPayload = {
+            prompt: motionScript,
+            aspectRatio: "16:9",
+            durationSeconds: 5,
+            personGeneration: "allow_adult",
+            inputImage: {
+                data: assetBase64,
+                mimeType: "image/jpeg"
+            }
+        };
+
+        try {
+            const streamResponse = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(clusterPayload)
+            });
+
+            statusLog.innerText = "Veo 3.1 Neural Array synthesizing assets (30-60s limit)...";
+            const systemData = await streamResponse.json();
+
+            if (streamResponse.ok && systemData.generatedVideos && systemData.generatedVideos[0]) {
+                const matrixData = systemData.generatedVideos[0].video.data;
+                const binaryObjectUrl = `data:video/mp4;base64,${matrixData}`;
+                
+                outputPlayer.src = binaryObjectUrl;
+                downloadTrigger.href = binaryObjectUrl;
+                outputBox.style.display = "block";
+            } else {
+                console.error(systemData);
+                alert("Runtime Failure: " + (systemData.error?.message || "Internal core node exception"));
+            }
+
+        } catch (fault) {
+            console.error(fault);
+            alert("Network Error: Local cluster routing fault through CORS gateway.");
+        } finally {
+            triggerBtn.disabled = false;
+            loadingBox.style.display = "none";
+        }
+    });
+</script>
+
+</body>
+</html>
